@@ -118,15 +118,13 @@ String getOrCreateAccount(common, String server, String adminToken) {
         def domains = listDomains(common, server, adminToken)
         if (domains) {
             println ' done\n'
-            domains.eachWithIndex { d, i ->
-                printf('  %2d. %-30s (id: %s)%n', i + 1, d[1], d[0])
+            // Ask for the domain id itself, not a position in this list: domain ids are numbers
+            // too, so "pick a number or type an id" cannot tell the two apart.
+            def width = domains.collect { it[0].length() }.max()
+            domains.each { d ->
+                println "  ${d[0].padLeft(width)}  ${d[1]}"
             }
-            def choice = common.promptRequired('\nEnter domain number or type the domainid directly')
-            if (choice.isInteger() && (choice as int) >= 1 && (choice as int) <= domains.size()) {
-                targetDomain = domains[(choice as int) - 1][0]
-            } else {
-                targetDomain = choice
-            }
+            targetDomain = common.promptRequired('\nDomain id for the new account (from the list above)')
         } else {
             // An empty list is normal when the admin holds no ReadDomain right anywhere,
             // or when the domain simply has no child domains.  Not an error -- just ask.
