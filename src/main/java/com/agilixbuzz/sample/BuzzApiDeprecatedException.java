@@ -5,9 +5,8 @@ package com.agilixbuzz.sample;
  * (response code "ApiDeprecated", or "unauthorized_client" from the OAuth token
  * endpoint).
  *
- * <p>Deprecated commands, the {@code api.agilixbuzz.com} endpoint and password
- * (Login3) sessions for integration work keep working for existing users and
- * domains, but are refused for new ones. The message is the server's own and
+ * <p>Deprecated commands and the {@code api.agilixbuzz.com} endpoint keep
+ * working for existing users and domains, but are refused for new ones. The message is the server's own and
  * says what to use instead. <strong>Never retry</strong>: the request is refused
  * until the code is changed.</p>
  *

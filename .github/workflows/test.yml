@@ -1,0 +1,71 @@
+# Builds and checks the sample on every supported Java LTS release plus the newest release, and runs it
+# against a real Buzz server when the test credential is available (the BUZZ_TEST_* secrets; see
+# TESTING.md).  Pull requests from forks get no secrets, so for them only the offline
+# checks run.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'   # weekly, to catch server-side changes such as API deprecations
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Java ${{ matrix.java }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every supported Java release (Eclipse Temurin).  Add each new release, and drop one once it
+        # reaches end of support.
+        java: ['8', '11', '17', '21', '25', '27']
+        os: [ubuntu-latest]
+        include:
+          - java: '25'
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Write the test credential
+        shell: pwsh
+        env:
+          BUZZ_TEST_SERVER_URL: ${{ secrets.BUZZ_TEST_SERVER_URL }}
+          BUZZ_TEST_OAUTH_USER_ID: ${{ secrets.BUZZ_TEST_OAUTH_USER_ID }}
+          BUZZ_TEST_OAUTH_KID: ${{ secrets.BUZZ_TEST_OAUTH_KID }}
+          BUZZ_TEST_PRIVATE_KEY: ${{ secrets.BUZZ_TEST_PRIVATE_KEY }}
+        run: |
+          if (-not $env:BUZZ_TEST_PRIVATE_KEY) {
+              Write-Output '::notice::No BUZZ_TEST_* secrets here, so the sample is not run against a server.'
+              exit 0
+          }
+          # Forward slashes: a .properties file treats backslashes as escapes.
+          $key = (Join-Path $env:RUNNER_TEMP 'buzz-test-key.pem') -replace '\\', '/'
+          Set-Content -Path $key -Value $env:BUZZ_TEST_PRIVATE_KEY -NoNewline
+          @(
+              "serverUrl=$env:BUZZ_TEST_SERVER_URL"
+              'contactInformation=+https://github.com/${{ github.repository }}'
+              'applicationInformation=GitHubActions'
+              "oauthUserId=$env:BUZZ_TEST_OAUTH_USER_ID"
+              "oauthKid=$env:BUZZ_TEST_OAUTH_KID"
+              "privateKeyPath=$key"
+          ) | Set-Content -Path buzz-config.properties
+
+      - name: Build, check, and run against the server
+        shell: pwsh
+        run: ./scripts/Test-BuzzSample.ps1 -Run
