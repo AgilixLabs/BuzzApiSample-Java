@@ -19,7 +19,7 @@
              against the Java 8 API on any JDK 9+.  The build also runs cleanly on the
              newest JDKs (25+) — the "obsolete options" warning is suppressed below. -->
         <maven.compiler.release>8</maven.compiler.release>
-        <gson.version>2.11.0</gson.version>
+        <gson.version>2.15.0</gson.version>
         <exec.mainClass>com.agilixbuzz.sample.Sample</exec.mainClass>
     </properties>
 
@@ -40,7 +40,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>3.16.0</version>
                 <configuration>
                     <compilerArgs>
                         <arg>-Xlint:-options</arg>
@@ -51,7 +51,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>3.8.0</version>
                 <configuration>
                     <mainClass>${exec.mainClass}</mainClass>
                 </configuration>
@@ -60,7 +60,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.1</version>
+                <version>3.6.2</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
